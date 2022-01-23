@@ -2,11 +2,11 @@
 
 /* Partial implementation of glibc argz_* functions */
 
-size_t __argz_count(const char *argz, size_t argz_len)
-{
+size_t __argz_count(const char *argz, size_t argz_len) 
+{ 
 	size_t n=0;
 	for(size_t i=0; i<argz_len; i++) {
-		if(args[i]=='\0') {
+		if(argz[i]=='\0') {
 			n++;
 		}
 	}
@@ -19,8 +19,8 @@ void __argz_stringify(char *argz, size_t len, int sep)
 		return;
 	}
 	for(size_t i=0; i<len-1; i++) {
-		if(args[i]=='\0') {
-			args[i]=sep;
+		if(argz[i]=='\0') {
+			argz[i]=sep;
 		}
 	}
 }
