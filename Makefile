@@ -11,6 +11,7 @@ LIBGCOMPAT_SRC = \
 	libgcompat/gnulib.c		\
 	libgcompat/grp.c		\
 	libgcompat/internal.c		\
+	libgcompat/isfdtype.c	\
 	libgcompat/locale.c		\
 	libgcompat/malloc.c		\
 	libgcompat/math.c		\
