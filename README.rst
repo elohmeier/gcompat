@@ -124,50 +124,57 @@ Building
 ========
 
 In order to build correctly, the gcompat build system requires a few details
-about the host environment, regarding both the musl host and glibc target.  To
-provide this information to the build system, you will need to set the
-following variables or pass them to ``make``.
+about the host environment, regarding both the musl host and glibc target.  The
+meson build system automatically detects common architectures and sets appropriate
+defaults, but you may need to specify these values manually for custom setups.
 
-* ``LINKER_PATH``
+The following options can be passed to meson during configuration:
+
+* ``linker_path``
 
   The location of the musl ELF interpreter.  On PowerPC, this is
   ``/lib/ld-musl-powerpc64.so.1``.
 
-* ``LOADER_NAME``
+* ``loader_name``
 
-  The location of the glibc ELF interpreter.  On PowerPC, this is
-  ``ld.so.2``.
+  The name of the glibc ELF interpreter.  On PowerPC, this is
+  ``ld64.so.2``.
 
-You may additionally specify any of the following optional variables for
-further customisation:
-
-* ``DESTDIR``
-
-  The directory in which to install files.  The default value is ``/``.
-
-* ``LIBGCOMPAT_PATH``
-
-  The location in which to install ``libgcompat.so``, relative to ``DESTDIR``.
-  The default value is ``/lib/libgcompat.so.0``.
-
-* ``LOADER_PATH``
+* ``loader_install_dir``
 
   The location in which to install the glibc interpreter stub.  The default
-  value is ``/lib/$LOADER_NAME``.
+  value is ``/lib``.
 
-* ``WITH_LIBUCONTEXT``
+* ``with_libucontext``
 
-  Determines whether to build with libucontext_.
+  Determines whether to build with libucontext_.  The default value is ``false``.
 
-For example, on an x86_64 musl host and x86_64 glibc target, you may run:
+* ``with_obstack``
 
-    $ make LINKER_PATH=/lib/ld-musl-x86_64.so.1 LOADER_NAME=ld-linux-x86-64.so.2
+  Determines whether to build with obstack support.  The default value is ``false``.
 
-    $ make LINKER_PATH=/lib/ld-musl-x86_64.so.1 LOADER_NAME=ld-linux-x86-64.so.2 install
+* ``install_libc_symlinks``
 
-Please note that the gcompat build system does *not* attempt to guess the
-correct values for you; specifying at least ``LINKER_PATH`` and
-``LOADER_NAME`` are required.
+  Whether to install glibc compatibility symlinks.  The default value is
+  ``true``. When enabled, this creates symlinks for common glibc libraries
+  (libc.so.6, libcrypt.so.1, libpthread.so.0, ...).
+
+* ``prefix``
+
+  The installation prefix.  The default value is ``/usr/local``.
+
+In most cases, you may run:
+
+    $ meson setup build
+    $ ninja -C build
+    $ sudo ninja -C build install
+
+For custom architectures or configurations, you may need to specify additional
+options:
+
+    $ meson setup build -Dlinker_path=/lib/ld-musl-powerpc64.so.1 -Dloader_name=ld64.so.2
+    $ ninja -C build
+    $ sudo ninja -C build install
 
 
 
