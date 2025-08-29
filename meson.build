@@ -15,63 +15,44 @@ project(
 cc = meson.get_compiler('c')
 
 arch_defaults = {
-  'x86_64': {
-    'linker_path': '/lib/ld-musl-x86_64.so.1',
-    'loader_name': 'ld-linux-x86-64.so.2',
-  },
-  'aarch64': {
-    'linker_path': '/lib/ld-musl-aarch64.so.1',
-    'loader_name': 'ld-linux-aarch64.so.1',
-  },
-  'arm': {
-    'linker_path': '/lib/ld-musl-armhf.so.1',
-    'loader_name': 'ld-linux-armhf.so.3',
-  },
-  'ppc64': {
-    'linker_path': '/lib/ld-musl-powerpc64.so.1',
-    'loader_name': 'ld64.so.2',
-  },
-  'ppc64le': {
-    'linker_path': '/lib/ld-musl-powerpc64le.so.1',
-    'loader_name': 'ld64.so.2',
-  },
-  's390x': {
-    'linker_path': '/lib/ld-musl-s390x.so.1',
-    'loader_name': 'ld64.so.1',
-  },
-  'sparc64': {
-    'linker_path': '/lib/ld-musl-sparc64.so.1',
-    'loader_name': 'ld-linux.so.2',
-  },
-  'mips64': {
-    'linker_path': '/lib/ld-musl-mips64.so.1',
-    'loader_name': 'ld.so.1',
-  },
-  'mips64el': {
-    'linker_path': '/lib/ld-musl-mips64el.so.1',
-    'loader_name': 'ld.so.1',
-  },
-  'riscv64': {
-    'linker_path': '/lib/ld-musl-riscv64.so.1',
-    'loader_name': 'ld-linux-riscv64-lp64d.so.1',
-  },
+  'x86_64': ['/lib/ld-musl-x86_64.so.1', 'ld-linux-x86-64.so.2'],
+  'i686': ['/lib/ld-musl-i386.so.1', 'ld-linux.so.2'],
+  'aarch64': ['/lib/ld-musl-aarch64.so.1', 'ld-linux-aarch64.so.1'],
+  'armv6l': ['/lib/ld-musl-armel.so.1', 'ld-linux.so.3'],
+  'armv7l': ['/lib/ld-musl-armhf.so.1', 'ld-linux-armhf.so.3'],
+  'ppc64': ['/lib/ld-musl-powerpc64.so.1', 'ld64.so.2'],
+  'ppc64le': ['/lib/ld-musl-powerpc64le.so.1', 'ld64.so.2'],
+  'ppc': ['/lib/ld-musl-powerpc.so.1', 'ld.so.1'],
+  's390x': ['/lib/ld-musl-s390x.so.1', 'ld64.so.1'],
+  'mips': ['/lib/ld-musl-mips.so.1', 'ld.so.1'],
+  'mips64': ['/lib/ld-musl-mips64.so.1', 'ld.so.1'],
+  'mips64r6': ['/lib/ld-musl-mips64.so.1', 'ld.so.1'],
+  'mips64el': ['/lib/ld-musl-mips64el.so.1', 'ld.so.1'],
+  'mips64r6el': ['/lib/ld-musl-mips64el.so.1', 'ld.so.1'],
+  'mipsr6': ['/lib/ld-musl-mips.so.1', 'ld.so.1'],
+  'mipsel': ['/lib/ld-musl-mipsel.so.1', 'ld.so.1'],
+  'mipsr6el': ['/lib/ld-musl-mipsel.so.1', 'ld.so.1'],
+  'riscv32': ['/lib/ld-musl-riscv32.so.1', 'ld-linux-riscv32-ilp32d.so.1'],
+  'riscv64': ['/lib/ld-musl-riscv64.so.1', 'ld-linux-riscv64-lp64d.so.1'],
+  'loongarch64': ['/lib/ld-musl-loongarch64.so.1', 'ld-linux-loongarch-lp64d.so.1'],
+  'sparc64': ['/lib/ld-musl-sparc64.so.1', 'ld-linux.so.2'],
 }
 
 linker_path = get_option('linker_path')
 if linker_path == ''
-  if host_machine.cpu_family() in arch_defaults
-    linker_path = arch_defaults[host_machine.cpu_family()]['linker_path']
+  if host_machine.cpu() in arch_defaults
+    linker_path = arch_defaults[host_machine.cpu()][0]
   else
-    error('Unknown architecture ' + host_cpu_family + '. Please specify linker_path.')
+    error('Unknown architecture ' + host_machine.cpu() + '. Please specify linker_path.')
   endif
 endif
 
 loader_name = get_option('loader_name')
 if loader_name == ''
-  if host_machine.cpu_family() in arch_defaults
-    loader_name = arch_defaults[host_machine.cpu_family()]['loader_name']
+  if host_machine.cpu() in arch_defaults
+    loader_name = arch_defaults[host_machine.cpu()][1]
   else
-    error('Unknown architecture ' + host_cpu_family + '. Please specify loader_name.')
+    error('Unknown architecture ' + host_machine.cpu() + '. Please specify loader_name.')
   endif
 endif
 
@@ -178,12 +159,11 @@ if get_option('loader_install_dir') == '/lib' and host_machine.cpu_family() in [
   'x86_64',
   'aarch64',
   'ppc64',
-  'ppc64le',
   's390x',
-  'sparc64',
   'mips64',
-  'mips64el',
   'riscv64',
+  'loongarch64',
+  'sparc64',
 ]
   install_symlink(
     loader_name,
