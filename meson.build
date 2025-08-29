@@ -56,6 +56,51 @@ if loader_name == ''
   endif
 endif
 
+static_pie_ok = false
+if cc.has_argument('-static-pie')
+  static_pie_ok = true
+
+  # Checking for "-static-pie" argument is not enough: some toolchains have a
+  # "-static-pie" option but are still unable to create static PIEs executables
+  # for the host. In such case, gcc fallbacks to creating dynamically linked
+  # executables, which won't work in a program loader.
+  # This tries to detect if the toolchain is capable of creating static PIEs.
+  readelf = find_program('readelf', required: false)
+  if readelf.found()
+    static_pie_test_src = configure_file(
+      output: 'static_pie_test_temp.c',
+      command: [
+        'sh',
+        '-c', '''echo 'int main(){return 0;}' > @OUTPUT@''',
+      ],
+    )
+    static_pie_test_exe_path = meson.current_build_dir() / 'static_pie_test_temp'
+    cc_result = run_command(
+      cc.cmd_array(),
+      '-o', static_pie_test_exe_path,
+      static_pie_test_src,
+      '-static-pie',
+      check: false,
+    )
+
+    if cc_result.returncode() != 0
+      warning('Failed to compile static-pie program with toolchain.')
+    else
+      readelf_result = run_command(readelf, '-l', static_pie_test_exe_path, check: false)
+      if readelf_result.returncode() != 0
+        warning('Failed to parse static-pie program with readelf.')
+      else
+        if 'Requesting program interpreter' in readelf_result.stdout()
+          message('Host does not support static PIEs. Falling back to static.')
+          static_pie_ok = false
+        endif
+      endif
+    endif
+  endif
+endif
+
+static_flag = static_pie_ok ? '-static-pie' : '-static'
+
 cflags = [
   '-D_BSD_SOURCE',
   '-fPIC',
@@ -151,7 +196,7 @@ executable(
   'loader/loader.c',
   install_dir: get_option('loader_install_dir'),
   c_args: cflags + ['-include', 'config.h'],
-  link_args: ['-static-pie'],
+  link_args: [static_flag],
   install: true,
 )
 
