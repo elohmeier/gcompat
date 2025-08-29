@@ -133,12 +133,11 @@ The following options can be passed to meson during configuration:
 * ``linker_path``
 
   The location of the musl ELF interpreter.  On PowerPC, this is
-  ``/lib/ld-musl-powerpc64.so.1``.
+  ``/lib/ld-musl-powerpc.so.1``.
 
 * ``loader_name``
 
-  The name of the glibc ELF interpreter.  On PowerPC, this is
-  ``ld64.so.2``.
+  The name of the glibc ELF interpreter.  On PowerPC, this is ``ld.so.1``.
 
 * ``loader_install_dir``
 
