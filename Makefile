@@ -2,6 +2,7 @@ LIBGCOMPAT_INCLUDE = \
 	libgcompat/alias.h \
 	libgcompat/internal.h
 LIBGCOMPAT_SRC = \
+	libgcompat/argz.c		\
 	libgcompat/ctype.c		\
 	libgcompat/cxx_thread.c		\
 	libgcompat/dlfcn.c		\
@@ -12,6 +13,7 @@ LIBGCOMPAT_SRC = \
 	libgcompat/gnulib.c		\
 	libgcompat/grp.c		\
 	libgcompat/internal.c		\
+	libgcompat/isfdtype.c	\
 	libgcompat/locale.c		\
 	libgcompat/malloc.c		\
 	libgcompat/math.c		\
