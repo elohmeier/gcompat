@@ -1,0 +1,41 @@
+option(
+  'linker_path',
+  type: 'string',
+  value: '',
+  description: 'Path to the musl ELF interpreter (e.g., /lib/ld-musl-x86_64.so.1)',
+)
+
+option(
+  'loader_name',
+  type: 'string',
+  value: '',
+  description: 'Name of the glibc shim interpreter (e.g., ld-linux-x86-64.so.2)',
+)
+
+option(
+  'with_libucontext',
+  type: 'boolean',
+  value: false,
+  description: 'Build with libucontext support',
+)
+
+option(
+  'with_obstack',
+  type: 'boolean',
+  value: false,
+  description: 'Build with obstack support',
+)
+
+option(
+  'loader_install_dir',
+  type: 'string',
+  value: '/lib',
+  description: 'Installation directory for the loader',
+)
+
+option(
+  'install_libc_symlinks',
+  type: 'boolean',
+  value: true,
+  description: 'Install glibc compatibility symlinks',
+)
