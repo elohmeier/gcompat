@@ -1,6 +1,6 @@
 #include <errno.h> /* errno, ENOSYS */
 
-#ifndef HAVE_LIBUCONTEXT
+#ifndef WITH_LIBUCONTEXT
 
 int getcontext(void *ucp)
 {
