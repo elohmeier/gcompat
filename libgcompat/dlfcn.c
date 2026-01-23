@@ -39,3 +39,27 @@ int dladdr1(const void *addr, Dl_info *info, void **extra_info, int flags)
 		return dladdr(addr, info);
 	}
 }
+
+/**
+ * Find shared object containing address.
+ *
+ * GLIBC 2.35+. Used by libgcc_s for optimized exception unwinding.
+ * Returns -1 to force fallback to dl_iterate_phdr().
+ */
+struct dl_find_object {
+	unsigned long long dlfo_flags;
+	void *dlfo_map_start;
+	void *dlfo_map_end;
+	struct link_map *dlfo_link_map;
+	void *dlfo_eh_frame;
+	/* Additional fields omitted - not needed for stub */
+};
+
+int _dl_find_object(void *address, struct dl_find_object *result)
+{
+	(void)address;
+	(void)result;
+	/* Return -1 to indicate "not found" - libgcc_s falls back to
+	 * dl_iterate_phdr() which works but is slower */
+	return -1;
+}
