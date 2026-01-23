@@ -35,3 +35,12 @@ unsigned int gnu_dev_minor(dev_t dev)
 void *__libc_stack_end = NULL;
 
 char __libc_single_threaded = 0;
+
+/**
+ * Timezone variables required by GLIBC binaries.
+ * These are defined here to provide compatibility for binaries
+ * that reference GLIBC's timezone symbols directly.
+ */
+long __timezone = 0;
+int __daylight = 0;
+char *__tzname[2] = { 0, 0 };
