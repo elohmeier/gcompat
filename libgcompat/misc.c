@@ -40,7 +40,13 @@ char __libc_single_threaded = 0;
  * Timezone variables required by GLIBC binaries.
  * These are defined here to provide compatibility for binaries
  * that reference GLIBC's timezone symbols directly.
+ * Both __timezone and timezone versions are needed.
  */
 long __timezone = 0;
 int __daylight = 0;
 char *__tzname[2] = { 0, 0 };
+
+/* Aliases without double underscore prefix */
+extern __typeof(__timezone) timezone __attribute__((alias("__timezone")));
+extern __typeof(__daylight) daylight __attribute__((alias("__daylight")));
+extern __typeof(__tzname) tzname __attribute__((alias("__tzname")));
